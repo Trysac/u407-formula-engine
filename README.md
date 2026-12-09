@@ -60,6 +60,27 @@ console.log(wb.getValue("D2")); // 64
 
 `test/entry.test.ts` covers the same calls through the package entry point.
 
+### Headless CLI runner
+
+`src/cli/index.ts` evaluates formulas without a UI; it is not exported from the package entry point.
+`run(argv, io)` returns `0` on success and `1` on error, and `parseCliCellValue(raw)` coerces an argument to a
+number, string, boolean or null. Limits: at most 1024 arguments and 65536 characters per argument.
+
+```ts
+import { run } from "./src/cli/index.js";
+
+const out: string[] = [];
+const code = await run(["--eval", "=SUM(1, 2, 3)"], {
+  stdout: { write: (s) => out.push(s) },
+  stderr: { write: () => {} },
+});
+console.log(code, out.join("")); // 0 "6
+"
+```
+
+`test/conformance/libreoffice.conformance.test.ts` compares 20,000 formulas with LibreOffice headless
+(`ci/conformance-setup.sh` installs it in CI).
+
 ## API
 
 | Export | Signature | Description |

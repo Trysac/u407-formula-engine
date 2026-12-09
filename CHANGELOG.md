@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added headless CLI formula runner (`run`) and 20,000-formula LibreOffice headless conformance test suite.
 - Implement Workbook orchestrating cell storage, incremental recalculation, cycle isolation, and JSON serialization.
 - Add DependencyGraph for formula cell DAG tracking, cycle detection, and incremental evaluation ordering.
 - Implement core spreadsheet built-in function library across Math, Logic, Text, Lookup, Date, and Finance categories
