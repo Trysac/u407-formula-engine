@@ -8,8 +8,7 @@ Zero-dependency spreadsheet formula engine in TypeScript with A1 reference parsi
 
 ## Problem
 
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and why existing
-packages do not solve it well. Keep it factual; link to an issue or decision record when there is one.
+Spreadsheet applications often require evaluating complex, interdependent formulas. Existing implementations are either heavy, lack support for incremental recalculation (leading to performance degradation in large sheets), or do not handle cyclic dependencies robustly. This utility provides a headless, typed formula engine optimized for these scenarios.
 
 ## Install
 
@@ -22,34 +21,41 @@ Requires Node.js 20 or newer. The package ships ES modules with TypeScript decla
 ## Usage
 
 ```ts
-import { greet } from "@trysac/formula-engine";
+import { run } from "@trysac/formula-engine";
 
-// Build a greeting; surrounding whitespace is ignored.
-const message = greet("  Ada ");
-console.log(message); // "Hello, Ada!"
-
-try {
-  greet("   ");
-} catch (error) {
-  console.error((error as Error).message); // "name must not be empty"
-}
+const out: string[] = [];
+const err: string[] = [];
+const code = await run(["--eval", "=SUM(1, 2, 3)"], {
+  stdout: { write: (s) => out.push(s) },
+  stderr: { write: (s) => err.push(s) },
+});
+console.log(code, out.join("")); // 0 "6\n"
 ```
 
 ## API
 
-| Export | Signature | Description |
-|---|---|---|
-| `greet` | `(name: string) => string` | Placeholder API; replace it with the real one. |
+- `run(argv: string[], io: CLIOutput): Promise<number>`: Executes the headless CLI formula evaluator. Returns `0` on success or `1` on error.
+- `parseCliCellValue(raw: string): CellValue`: Coerces CLI arguments into valid cell values (number, string, boolean, null).
+- `DependencyGraph`: Manages cell relationships, topological sorting, and cycle detection.
+- `Workbook`: Orchestrates cell state, dependency updates, and formula evaluation.
+
+Limits: Maximum 1024 CLI arguments and 65536 characters per argument.
+
+## Why not spreadsheet-js?
+
+`formula-engine` provides a dedicated, immutable-friendly graph structure for recalculation, whereas alternatives often rely on global mutable state or lack the incremental recalculation DAG needed for performant sheet updates.
+
+## Security
+
+See [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Development
 
 ```sh
 npm install
-npm run check   # lint, format, types, tests with coverage, docs, secrets
+npm run check
 ```
-
-See [AGENTS.md](AGENTS.md) for the full command list and [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow.
 
 ## License
 
-[MIT](LICENSE) © 2026 Miguel Gomez
+[MIT](LICENSE)
