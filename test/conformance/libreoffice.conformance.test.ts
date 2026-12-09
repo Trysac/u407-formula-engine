@@ -124,11 +124,19 @@ function escapeXml(str: string): string {
     .replace(/'/g, "&apos;");
 }
 
+/**
+ * The `of:` namespace is OpenFormula, which separates function arguments with `;`.
+ * The generated corpus has no commas inside string literals, so a plain swap is exact.
+ */
+function toOpenFormula(formula: string): string {
+  return formula.replace(/,/g, ";");
+}
+
 function buildFlatOdsXml(formulas: string[]): string {
   const rows = formulas
     .map(
       (f) =>
-        `<table:table-row><table:table-cell table:formula="of:${escapeXml(f)}"/></table:table-row>`,
+        `<table:table-row><table:table-cell table:formula="of:${escapeXml(toOpenFormula(f))}"/></table:table-row>`,
     )
     .join("\n");
 
@@ -190,7 +198,8 @@ describe("LibreOffice headless conformance suite", () => {
             "--norestore",
             "--nologo",
             "--convert-to",
-            "csv",
+            // Token 9 = false: export full-precision values, not the displayed (rounded) text.
+            "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,false",
             "--outdir",
             workDir,
             fodsPath,
