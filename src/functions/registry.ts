@@ -55,6 +55,8 @@ export function createDefaultFunctionRegistry(): IFunctionRegistry {
   reg.register("AND", fnAnd);
   reg.register("OR", fnOr);
   reg.register("NOT", fnNot);
+  reg.register("TRUE", (): CellValue | CellError => true);
+  reg.register("FALSE", (): CellValue | CellError => false);
 
   // Text
   reg.register("CONCAT", fnConcat);

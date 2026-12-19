@@ -83,3 +83,30 @@ Total: $0.2572. Prices: Anthropic list prices.
 | audit | gemini-3.1-flash-lite | no | 40994 | 528 | 0 | 87695 | 0.0132 |
 
 Total: $1.0069. Prices: Anthropic list prices.
+
+## Factory run formula-engine-functions-tolerance (measured from API usage)
+
+| Date (UTC) | Phase | Model | Batch | Input | Output | Cache write | Cache read | Cost (USD) |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-19 | generation | claude-sonnet-5-5 | no | 23543 | 9152 | 0 | 2728 | 0.1389 |
+| 2026-12-19 | fix-1 | claude-sonnet-5-5 | no | 20 | 4015 | 35824 | 183394 | 0.1778 |
+| 2026-12-19 | audit | claude-sonnet-5-5 | no | 8 | 2908 | 33707 | 74743 | 0.1208 |
+| 2026-12-19 | fix-2 | claude-sonnet-5-5 | no | 12 | 3595 | 23041 | 145985 | 0.2059 |
+
+Total: $0.6433. Prices: Anthropic list prices. Providers serve the current version of each model id, so the date tells which version answered; versions, launch stages and price sources per line are in the factory's model register (docs/MODELS.md).
+
+### Run summary
+
+| Field | Value |
+|---|---|
+| Configuration | line default |
+| Generation model | claude-sonnet-5-5 |
+| Generation effort | line default |
+| Fix rounds | 2 |
+| Elapsed (queue to ready) | 93.0 min |
+
+| Round | Gate results |
+|---|---|
+| 0 | lint+format ok, types ok, security ok, tests failed |
+| 1 | lint+format ok, types ok, security ok, tests ok, docs ok, secrets ok, audit ok |
+| 2 | lint+format ok, types ok, security ok, tests ok, docs ok, secrets ok, audit ok |

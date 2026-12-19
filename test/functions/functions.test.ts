@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CellError, CellValue } from "../../interfaces/types.js";
+import { setClock } from "../../src/functions/date.js";
 import {
   createDefaultFunctionRegistry,
   evaluateFunction,
@@ -26,12 +27,10 @@ function makeMockContext(
   };
 }
 
-function approxEqual(actual: unknown, expected: unknown, tol = 1e-6): boolean {
+function approxEqual(actual: unknown, expected: unknown, tol = 1e-9): boolean {
   if (typeof actual === "number" && typeof expected === "number") {
     if (Number.isNaN(actual) && Number.isNaN(expected)) return true;
-    if (Math.abs(actual - expected) <= tol) return true;
-    const rel = Math.abs(actual - expected) / (Math.abs(expected) || 1);
-    return rel <= tol;
+    return Math.abs(actual - expected) <= tol * Math.max(1, Math.abs(expected));
   }
   return actual === expected;
 }
@@ -39,10 +38,10 @@ function approxEqual(actual: unknown, expected: unknown, tol = 1e-6): boolean {
 describe("Spreadsheet Functions - Acceptance Criteria", () => {
   const ctx = makeMockContext();
 
-  it("WHEN evaluating function 'PMT' with rate 0.05 / 12, nper 60, pv -10000 THEN evaluateFunction returns 188.7123364", () => {
+  it("PMT 188.7123364 at relative tolerance 1e-8 (reference value quoted to only 10 significant digits)", () => {
     const res = evaluateFunction("PMT", [0.05 / 12, 60, -10000], ctx);
     expect(typeof res).toBe("number");
-    expect(approxEqual(res, 188.7123364, 1e-7)).toBe(true);
+    expect(Math.abs((res as number) - 188.7123364) <= 1e-8 * 188.7123364).toBe(true);
   });
 
   it("WHEN evaluating function 'SUM' with array argument [[1, 2], [3, 4]] THEN evaluateFunction returns 10", () => {
@@ -75,15 +74,24 @@ describe("Spreadsheet Functions - Acceptance Criteria", () => {
 
     expect(cases.length).toBeGreaterThanOrEqual(60);
 
-    for (const testCase of cases) {
-      const actual = evaluateFunction(testCase.function, testCase.args, ctx);
-      if (typeof actual === "number" && typeof testCase.expected === "number") {
-        const diff = Math.abs(actual - testCase.expected);
-        const rel = diff / (Math.abs(testCase.expected) || 1);
-        expect(rel <= 1e-5 || diff <= 1e-5).toBe(true);
-      } else {
-        expect(actual).toEqual(testCase.expected);
+    const extra = JSON.parse(
+      readFileSync(resolve(process.cwd(), "test/fixtures/functions-extra.json"), "utf8"),
+    ) as typeof cases;
+
+    setClock(() => new Date("2026-03-15T10:30:00Z"));
+    try {
+      for (const testCase of [...cases, ...extra]) {
+        const actual = evaluateFunction(testCase.function, testCase.args, ctx);
+        const label = `${testCase.function}(${JSON.stringify(testCase.args)}) = ${JSON.stringify(actual)}`;
+        if (typeof actual === "number" && typeof testCase.expected === "number") {
+          const diff = Math.abs(actual - testCase.expected);
+          expect(diff <= 1e-9 * Math.max(1, Math.abs(testCase.expected)), label).toBe(true);
+        } else {
+          expect(actual, label).toEqual(testCase.expected);
+        }
       }
+    } finally {
+      setClock(null);
     }
   });
 });
@@ -143,12 +151,14 @@ describe("Function Registry & Edge Cases", () => {
     expect(evaluateFunction("INDEX", ["A1:B2", 10, 10], tableCtx)).toBe("#REF!");
   });
 
-  it("handles NOW and TODAY without crashing", () => {
-    const today = evaluateFunction("TODAY", [], ctx);
-    expect(typeof today).toBe("number");
-    const now = evaluateFunction("NOW", [], ctx);
-    expect(typeof now).toBe("number");
-    expect((now as number) >= (today as number)).toBe(true);
+  describe("with a fixed clock", () => {
+    beforeAll(() => setClock(() => new Date("2026-03-15T10:30:00Z")));
+    afterAll(() => setClock(null));
+
+    it("NOW and TODAY read the injected clock", () => {
+      expect(evaluateFunction("TODAY", [], ctx)).toBe(46096);
+      expect(evaluateFunction("NOW", [], ctx)).toBe(46096.4375);
+    });
   });
 });
 

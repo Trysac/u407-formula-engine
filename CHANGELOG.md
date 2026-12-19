@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Fixture table now checked at relative tolerance 1e-9, covers every registered function (adds TRUE and FALSE), and NOW and TODAY accept an injected clock via `setClock`.
 - Added headless CLI formula runner (`run`) and 20,000-formula LibreOffice headless conformance test suite.
 - Implement Workbook orchestrating cell storage, incremental recalculation, cycle isolation, and JSON serialization.
 - Add DependencyGraph for formula cell DAG tracking, cycle detection, and incremental evaluation ordering.
