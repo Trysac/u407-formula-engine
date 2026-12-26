@@ -135,23 +135,23 @@
   { "function": "DAY", "args": [60], "expected": 29 },
   { "function": "DAY", "args": [45292], "expected": 1 },
 
-  { "function": "PMT", "args": [0.004166666666666667, 60, -10000], "expected": 188.7121655 },
+  { "function": "PMT", "args": [0.004166666666666667, 60, -10000], "expected": 188.7123364401099 },
   { "function": "PMT", "args": [0, 10, -1000], "expected": 100 },
   { "function": "PMT", "args": [0.05, 1, -100, 0, 1], "expected": 100 },
 
-  { "function": "PV", "args": [0.05, 5, -100], "expected": 432.947667 },
+  { "function": "PV", "args": [0.05, 5, -100], "expected": 432.9476670630822 },
   { "function": "PV", "args": [0, 5, -100], "expected": 500 },
-  { "function": "PV", "args": [0.05, 5, -100, 0, 1], "expected": 454.59505 },
+  { "function": "PV", "args": [0.05, 5, -100, 0, 1], "expected": 454.5950504162363 },
 
   { "function": "FV", "args": [0.05, 5, -100], "expected": 552.563125 },
   { "function": "FV", "args": [0, 5, -100], "expected": 500 },
-  { "function": "FV", "args": [0.05, 5, -100, 0, 1], "expected": 580.19128 },
+  { "function": "FV", "args": [0.05, 5, -100, 0, 1], "expected": 580.1912812500008 },
 
-  { "function": "NPER", "args": [0.05, -100, 432.947667], "expected": 5 },
+  { "function": "NPER", "args": [0.05, -100, 432.9476670630822], "expected": 5 },
   { "function": "NPER", "args": [0, -100, 500], "expected": 5 },
-  { "function": "NPER", "args": [0.05, -100, 454.59505, 0, 1], "expected": 5 },
+  { "function": "NPER", "args": [0.05, -100, 454.5950504162363, 0, 1], "expected": 5 },
 
-  { "function": "NPV", "args": [0.1, [-1000, 300, 420, 680]], "expected": 118.844341 },
-  { "function": "NPV", "args": [0.05, 100, 100], "expected": 185.941043 },
+  { "function": "NPV", "args": [0.1, [-1000, 300, 420, 680]], "expected": 118.8443412335226 },
+  { "function": "NPV", "args": [0.05, 100, 100], "expected": 185.94104308390023 },
   { "function": "NPV", "args": [0, 100, 200, 300], "expected": 600 }
 ]

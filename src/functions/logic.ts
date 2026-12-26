@@ -1,5 +1,5 @@
 import type { CellError, CellValue } from "../../interfaces/types.js";
-import { findFirstError, flattenArgs, toBoolean } from "./helpers.js";
+import { findFirstError, flattenAccepted, toBoolean } from "./helpers.js";
 import type { FunctionArgument, FunctionContext } from "./types.js";
 
 export function fnIf(
@@ -32,13 +32,18 @@ export function fnIfError(
   return val as CellValue | CellError;
 }
 
+/** Text and blanks in a range do not take part in AND and OR. */
+function isLogicalCell(cell: unknown): boolean {
+  return typeof cell === "boolean" || typeof cell === "number";
+}
+
 export function fnAnd(
   args: readonly FunctionArgument[],
   _context: FunctionContext,
 ): CellValue | CellError {
   const err = findFirstError(args);
   if (err) return err;
-  const flat = flattenArgs(args);
+  const flat = flattenAccepted(args, isLogicalCell);
   if (flat.length === 0) return "#VALUE!";
   for (const item of flat) {
     const b = toBoolean(item);
@@ -54,7 +59,7 @@ export function fnOr(
 ): CellValue | CellError {
   const err = findFirstError(args);
   if (err) return err;
-  const flat = flattenArgs(args);
+  const flat = flattenAccepted(args, isLogicalCell);
   if (flat.length === 0) return "#VALUE!";
   for (const item of flat) {
     const b = toBoolean(item);

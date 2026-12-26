@@ -1,0 +1,17 @@
+[
+  { "function": "CONCATENATE", "args": ["a", "b"], "expected": "ab" },
+  { "function": "CONCATENATE", "args": [1, 2, 3], "expected": "123" },
+  { "function": "CONCATENATE", "args": ["x", true], "expected": "xTRUE" },
+  { "function": "TRUE", "args": [], "expected": true },
+  { "function": "TRUE", "args": [1], "expected": true },
+  { "function": "TRUE", "args": ["x"], "expected": true },
+  { "function": "FALSE", "args": [], "expected": false },
+  { "function": "FALSE", "args": [1], "expected": false },
+  { "function": "FALSE", "args": ["x"], "expected": false },
+  { "function": "NOW", "args": [], "expected": 46096.4375 },
+  { "function": "NOW", "args": [1], "expected": 46096.4375 },
+  { "function": "NOW", "args": ["x"], "expected": 46096.4375 },
+  { "function": "TODAY", "args": [], "expected": 46096 },
+  { "function": "TODAY", "args": [1], "expected": 46096 },
+  { "function": "TODAY", "args": ["x"], "expected": 46096 }
+]

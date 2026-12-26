@@ -90,7 +90,6 @@ console.log(code, out.join("")); // 0 "6
 | `FormulaError` | class | Thrown by `setCell` for invalid formulas and exceeded limits; `code` is a `FormulaErrorCode` such as `SYNTAX_ERROR`. |
 | `CellValue`, `CellError`, `FormulaErrorCode` | types | Cell contents, cell error values (`#DIV/0!`, `#N/A`, `#REF!`, `#VALUE!`, `#NAME?`, `#NUM!`, `#CIRC!`) and thrown error codes. |
 | `IWorkbook`, `WorkbookOptions`, `SetCellResult`, `RecalculateResult` | types | The workbook contract, its options and the result of a change. |
-| `greet` | `(name: string) => string` | Template helper kept for compatibility; not part of the engine. |
 
 ## Development
 

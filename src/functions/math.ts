@@ -1,5 +1,5 @@
 import type { CellError, CellValue } from "../../interfaces/types.js";
-import { findFirstError, flattenArgs, toNumber } from "./helpers.js";
+import { findFirstError, flattenAccepted, isNumberCell, toNumber } from "./helpers.js";
 import type { FunctionArgument, FunctionContext } from "./types.js";
 
 export function fnSum(
@@ -9,7 +9,7 @@ export function fnSum(
   const err = findFirstError(args);
   if (err) return err;
 
-  const flat = flattenArgs(args);
+  const flat = flattenAccepted(args, isNumberCell);
   let sum = 0;
   for (const item of flat) {
     if (item === null || item === "") continue;
@@ -27,7 +27,7 @@ export function fnAverage(
   const err = findFirstError(args);
   if (err) return err;
 
-  const flat = flattenArgs(args);
+  const flat = flattenAccepted(args, isNumberCell);
   let sum = 0;
   let count = 0;
   for (const item of flat) {
@@ -48,7 +48,7 @@ export function fnMin(
   const err = findFirstError(args);
   if (err) return err;
 
-  const flat = flattenArgs(args);
+  const flat = flattenAccepted(args, isNumberCell);
   let minVal = Number.POSITIVE_INFINITY;
   let count = 0;
   for (const item of flat) {
@@ -68,7 +68,7 @@ export function fnMax(
   const err = findFirstError(args);
   if (err) return err;
 
-  const flat = flattenArgs(args);
+  const flat = flattenAccepted(args, isNumberCell);
   let maxVal = Number.NEGATIVE_INFINITY;
   let count = 0;
   for (const item of flat) {

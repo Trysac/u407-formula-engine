@@ -1,5 +1,5 @@
 import type { CellError, CellValue } from "../../interfaces/types.js";
-import { findFirstError, flattenArgs, toNumber } from "./helpers.js";
+import { findFirstError, flattenAccepted, isNumberCell, toNumber } from "./helpers.js";
 import type { FunctionArgument, FunctionContext } from "./types.js";
 
 /**
@@ -184,7 +184,7 @@ export function fnNpv(
   if (Number.isNaN(rate)) return "#VALUE!";
   if (rate <= -1) return "#NUM!";
 
-  const cashflows = flattenArgs(args.slice(1));
+  const cashflows = flattenAccepted(args.slice(1), isNumberCell);
   let npv = 0;
   for (let i = 0; i < cashflows.length; i++) {
     const flow = toNumber(cashflows[i]);

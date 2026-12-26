@@ -18,6 +18,26 @@ export function flattenArgs(args: readonly unknown[]): unknown[] {
 }
 
 /**
+ * Flattens arguments the way spreadsheets read them: a value typed in the formula is kept, while
+ * cells that come from a range or reference are kept only when `accepts` says so.
+ */
+export function flattenAccepted(
+  args: readonly unknown[],
+  accepts: (cell: unknown) => boolean,
+): unknown[] {
+  return args.flatMap((arg) =>
+    Array.isArray(arg) ? flattenArgs(arg).filter((cell) => accepts(cell)) : [arg],
+  );
+}
+
+/**
+ * Accepts only number cells: text, logical values and blanks in a range are not added up.
+ */
+export function isNumberCell(cell: unknown): boolean {
+  return typeof cell === "number";
+}
+
+/**
  * Checks if a value is a standard spreadsheet CellError.
  */
 export function isCellError(val: unknown): val is CellError {

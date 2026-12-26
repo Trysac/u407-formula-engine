@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FormulaError, greet, isCellError, Workbook } from "../src/index.js";
+import { FormulaError, isCellError, Workbook } from "../src/index.js";
 
 describe("package entry point", () => {
   it("exports Workbook with dependency-driven recalculation", () => {
@@ -29,9 +29,5 @@ describe("package entry point", () => {
     } catch (error) {
       expect((error as FormulaError).code).toBe("SYNTAX_ERROR");
     }
-  });
-
-  it("keeps greet", () => {
-    expect(greet(" Ada ")).toBe("Hello, Ada!");
   });
 });

@@ -7,8 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `SUM`, `AVERAGE`, `MIN`, `MAX` and `NPV` ignore text, logical values and blanks that come from a range or
+  reference, and `AND` and `OR` ignore text and blanks. Text typed as an argument is still `#VALUE!`.
+
+### Removed
+
+- The `greet` template helper is no longer exported.
+
 ### Added
 
+- Fixture table now checked at relative tolerance 1e-9, covers every registered function (adds TRUE and FALSE), and NOW and TODAY accept an injected clock via `setClock`.
 - Added headless CLI formula runner (`run`) and 20,000-formula LibreOffice headless conformance test suite.
 - Implement Workbook orchestrating cell storage, incremental recalculation, cycle isolation, and JSON serialization.
 - Add DependencyGraph for formula cell DAG tracking, cycle detection, and incremental evaluation ordering.

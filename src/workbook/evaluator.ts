@@ -46,6 +46,20 @@ function coerceToString(val: CellValue | CellError): string | CellError {
   return String(val);
 }
 
+/**
+ * Functions that read a single reference like a one-cell range, so text in that cell is ignored
+ * instead of being an error. The value is the first argument to which this applies.
+ */
+const REFERENCE_AS_RANGE = new Map([
+  ["SUM", 0],
+  ["AVERAGE", 0],
+  ["MIN", 0],
+  ["MAX", 0],
+  ["AND", 0],
+  ["OR", 0],
+  ["NPV", 1],
+]);
+
 export function evaluateAST(
   node: ASTNode,
   context: FunctionContext,
@@ -152,13 +166,15 @@ export function evaluateAST(
       }
 
       const evaluatedArgs: FunctionArgument[] = [];
-      for (const argNode of call.arguments) {
+      const firstRangeArgument = REFERENCE_AS_RANGE.get(upperName) ?? Number.POSITIVE_INFINITY;
+      for (const [position, argNode] of call.arguments.entries()) {
         if (argNode.type === "Range") {
           const rng = argNode as RangeNode;
           evaluatedArgs.push(context.getRangeValues(rng.raw));
         } else {
           const res = evaluateAST(argNode, context, registry);
-          evaluatedArgs.push(res);
+          const asRange = argNode.type === "Reference" && position >= firstRangeArgument;
+          evaluatedArgs.push(asRange ? [[res]] : res);
         }
       }
 
